@@ -1,7 +1,7 @@
 version: '3.9'
 
 services:
-  db:
+  postgres:
     image: postgres:15
     environment:
       POSTGRES_DB: etudiantsdb
@@ -21,23 +21,77 @@ services:
     networks:
       - app-network
 
-  api:
+  eureka-server:
+    build:
+      context: ./eureka-server
+      dockerfile: Dockerfile
+    ports:
+      - '8761:8761'
+    networks:
+      - app-network
+
+  etudiant-service:
     build:
       context: ./api-spring-boot
       dockerfile: Dockerfile
     ports:
-      - '8085:8085'
+      - '8081:8081'
     depends_on:
-      - db
+      - postgres
       - redis
+      - eureka-server
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/etudiantsdb
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/etudiantsdb
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
       SPRING_SQL_INIT_MODE: always
-      SERVER_PORT: 8085
+      SERVER_PORT: 8081
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+    networks:
+      - app-network
+
+  grading-service:
+    build:
+      context: ./grading-service
+      dockerfile: Dockerfile
+    ports:
+      - '8082:8082'
+    depends_on:
+      - postgres
+      - eureka-server
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/etudiantsdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+    networks:
+      - app-network
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - '8080:8080'
+    depends_on:
+      - eureka-server
+      - etudiant-service
+      - grading-service
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8080
     networks:
       - app-network
 

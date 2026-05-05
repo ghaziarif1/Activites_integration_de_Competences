@@ -189,3 +189,15 @@ Ensuite, accéder à :
 ```text
 http://localhost:8085/api/etudiants
 ```
+
+## Conventions de Review
+
+### Règles de Review Adoptées
+
+- **Temps de réponse** : Toute Pull Request doit être relue dans les 48 heures ouvrées.
+- **Approbation requise** : Au moins une review approuvée est nécessaire avant le merge.
+- **Résolution des commentaires** : Tous les commentaires bloquants doivent être résolus avant le merge.
+- **Tests obligatoires** : Les tests unitaires et d'intégration doivent passer avant la review.
+- **Documentation** : La documentation doit être mise à jour si nécessaire.
+- **Convention de commit** : Utiliser des messages de commit descriptifs (ex. "feat: add user authentication").
+- **Auto-review** : En solo, effectuer une auto-review en simulant une review externe.

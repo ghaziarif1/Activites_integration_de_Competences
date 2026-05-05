@@ -13,6 +13,12 @@ mobile-app/.flutter-plugins-dependencies
 # Docker
 **/db-data/
 
+# Java / Maven build outputs
+**/target/
+
+# Node
+frontend/node_modules/
+
 # IDE
 .vscode/
 .idea/
