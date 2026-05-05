@@ -1,0 +1,10 @@
+# Flutter generated files
+.dart_tool/
+build/
+.generated/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# OS files
+.DS_Store

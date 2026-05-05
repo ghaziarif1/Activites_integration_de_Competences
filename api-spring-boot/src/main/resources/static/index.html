@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liste des étudiants</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 0.75rem; text-align: left; }
+        th { background: #f4f4f4; }
+        caption { margin-bottom: 1rem; font-size: 1.25rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Étudiants</h1>
+    <div id="status">Chargement...</div>
+    <table id="studentsTable" hidden>
+        <caption>Liste des étudiants</caption>
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>CIN</th>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Date de naissance</th>
+                <th>Année d'inscription</th>
+                <th>Département</th>
+                <th>Âge</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        async function loadEtudiants() {
+            const status = document.getElementById('status');
+            try {
+                const response = await fetch('/api/etudiants');
+                if (!response.ok) {
+                    status.textContent = 'Erreur lors de la récupération des étudiants.';
+                    return;
+                }
+                const etudiants = await response.json();
+                if (!etudiants.length) {
+                    status.textContent = 'Aucun étudiant trouvé.';
+                    return;
+                }
+                const tbody = document.querySelector('#studentsTable tbody');
+                etudiants.forEach(e => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${e.id}</td>
+                        <td>${e.cin}</td>
+                        <td>${e.nom}</td>
+                        <td>${e.email}</td>
+                        <td>${e.dateNaissance ?? ''}</td>
+                        <td>${e.anneePremiereInscription}</td>
+                        <td>${e.departementNom ?? ''}</td>
+                        <td>${e.age}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                status.hidden = true;
+                document.getElementById('studentsTable').hidden = false;
+            } catch (error) {
+                status.textContent = 'Impossible de charger les étudiants : ' + error.message;
+            }
+        }
+        loadEtudiants();
+    </script>
+</body>
+</html>

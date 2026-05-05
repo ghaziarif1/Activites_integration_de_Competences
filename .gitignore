@@ -1,0 +1,18 @@
+# Java / Maven
+api-spring-boot/target/
+api-spring-boot/.mvn/
+api-spring-boot/*.iml
+
+# Flutter
+mobile-app/.dart_tool/
+mobile-app/build/
+mobile-app/.packages
+mobile-app/.flutter-plugins
+mobile-app/.flutter-plugins-dependencies
+
+# Docker
+**/db-data/
+
+# IDE
+.vscode/
+.idea/
