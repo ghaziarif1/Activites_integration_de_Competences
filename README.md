@@ -80,24 +80,78 @@ flutter run
 
 ### Branche dédiée
 
-Ce projet n'est pas initialisé en tant que dépôt Git dans cet environnement. Si vous travaillez dans un dépôt Git, créez la branche dédiée avec :
-
-```bash
-git checkout -b version-2
-```
+Le projet est maintenant sur la branche `version-2` avec les enrichissements suivants.
 
 ### Nouvelle architecture
 
-- Packages : `controller`, `service`, `repository`, `entity`, `dto`, `mapper`, `config`
-- DTOs et mapper pour séparer les entités de la couche REST
-- Logiciel métier dans les services
-- Cache Redis activé pour le endpoint de lecture
-- Swagger/OpenAPI disponible sur `/swagger-ui.html`
+- **Architecture en couches** : séparation claire entre `controller`, `service`, `repository`, `entity`, `dto`, `mapper`, `config`, `exception`
+- **DTOs et mapper** : utilisation de MapStruct pour mapper entités ↔ DTOs
+- **Logique métier** : centralisée dans les services avec injection de dépendances
+- **Cache Redis** : activé pour les endpoints de lecture avec `@Cacheable`
+- **Swagger/OpenAPI** : documentation interactive sur `/swagger-ui.html`
+- **Gestion d'erreurs globale** : `GlobalExceptionHandler` pour JSON responses cohérentes
 
 ### Nouvelles fonctionnalités
 
-- Entité `Departement` avec relation `ManyToOne` vers `Etudiant`
-- Méthode `age()` calculant l'âge sur `LocalDate`
+- **Entité `Departement`** : avec relation `ManyToOne` vers `Etudiant`
+- **Méthode `age()`** : calcul de l'âge basé sur `LocalDate`
+- **Filtrage par année** : endpoint `/api/etudiants?annee=2023`
+- **CRUD complet** : POST, PUT, DELETE pour étudiants et départements
+- **Requête personnalisée** : `findByAnneePremiereInscription` avec `@Query`
+- **Validation** : annotations `@Valid` sur DTOs
+- **Page statique** : interface web simple sur `/` affichant la liste des étudiants
+
+### Tests BDD
+
+- **Cucumber** : scénarios dans `src/test/resources/features/etudiant.feature`
+- **Étapes** : implémentées dans `EtudiantSteps.java`
+- **Test de la méthode `age()`** : vérification du calcul d'âge
+
+### Docker et déploiement
+
+- **Image multi-étapes** : optimisation avec JDK 25
+- **Publication Docker Hub** : `ghaziarif1/etudiant-service:1.0`
+- **Kubernetes** : manifests dans `k8s/` pour déploiement complet (PostgreSQL, Redis, API)
+
+### Lancement avec Docker Compose (version 2)
+
+```bash
+docker compose up --build
+```
+
+Accès :
+- API : `http://localhost:8085/api/etudiants`
+- Swagger : `http://localhost:8085/swagger-ui.html`
+- Page web : `http://localhost:8085/`
+
+### Déploiement Kubernetes
+
+1. Appliquer les manifests :
+
+```bash
+kubectl apply -f k8s/postgres-deployment.yaml
+kubectl apply -f k8s/redis-deployment.yaml
+kubectl apply -f k8s/etudiant-deployment.yaml
+```
+
+2. Vérifier les pods :
+
+```bash
+kubectl get pods
+```
+
+3. Accéder au service (si LoadBalancer ou port-forward).
+
+### Application mobile Flutter
+
+- Consomme l'API sur `http://10.0.2.2:8085/api/etudiants` (émulateur Android)
+- Affiche CIN, nom, date de naissance, âge, email, année d'inscription, département
+
+### Jira Scrum
+
+- Backlog créé avec tâches pour chaque fonctionnalité
+- Sprints planifiés pour développement incrémental
+- Documentation des user stories et critères d'acceptation
 - Requête personnalisée `GET /api/etudiants?annee=2022`
 - CRUD complet pour `Etudiant` et `Departement`
 - Gestion d'erreur globale via `@RestControllerAdvice`
