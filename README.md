@@ -1,103 +1,117 @@
-# Projet Étudiants
+# Projet Étudiants - Architecture Microservices
 
-Ce projet contient une API REST Spring Boot 4 et une application mobile Flutter qui consomme l'API.
+Ce projet contient une architecture microservices complète avec Spring Boot, Eureka, API Gateway, Next.js frontend et application mobile Flutter.
 
 ## Structure du projet
 
-- `api-spring-boot/` : API Spring Boot 4
-- `mobile-app/` : application mobile Flutter
-- `docker-compose.yml` : orchestration Docker pour PostgreSQL et l'API
+- `api-spring-boot/` : Service étudiant Spring Boot (port 8081)
+- `grading-service/` : Service de notation Spring Boot (port 8082)
+- `api-gateway/` : API Gateway Spring Cloud (port 8080)
+- `eureka-server/` : Service Discovery Eureka (port 8761)
+- `frontend/` : Application Next.js 14 avec TypeScript (port 3000)
+- `mobile-app/` : Application mobile Flutter
+- `docker-compose.yml` : Orchestration Docker complète
+- `k8s/` : Manifests Kubernetes
 
-## Partie 1 : API REST Spring Boot
+## Architecture Microservices (Partie 3)
 
-### Lancer en local avec Docker
+### Services
 
-1. Ouvrir un terminal dans le dossier racine du projet.
-2. Exécuter :
+- **Eureka Server** : Découverte automatique des services
+- **API Gateway** : Point d'entrée unique avec routage intelligent
+- **Étudiant Service** : Gestion des étudiants et départements
+- **Grading Service** : Gestion des notes avec communication inter-services
+- **Frontend** : Interface utilisateur moderne
+- **Base de données** : PostgreSQL + Redis pour le cache
+
+### Lancement avec Docker Compose
 
 ```bash
 docker compose up --build
 ```
 
-3. Vérifier l'API dans le navigateur ou Postman :
+### Accès aux services
 
-```text
-http://localhost:8085/api/etudiants
-```
+- **API Gateway** : `http://localhost:8080`
+- **Eureka Dashboard** : `http://localhost:8761`
+- **Frontend** : `http://localhost:3000`
+- **Étudiant Service** : `http://localhost:8081`
+- **Grading Service** : `http://localhost:8082`
 
-### Contenu de l'API
+## Partie 1 : API REST Spring Boot Monolithique
+
+### Fonctionnalités
 
 - Entité `Etudiant` : `id`, `cin`, `nom`, `dateNaissance`
-- Endpoint : `GET /api/etudiants`
-- Base de données : PostgreSQL
-- Données initiales chargées via `src/main/resources/data.sql`
+- CRUD complet avec validation
+- Base de données H2 en mémoire
+- Cache Redis
+- Tests unitaires et d'intégration
+- Documentation Swagger/OpenAPI
 
-## Partie 2 : Docker
+## Partie 2 : Migration vers Microservices
 
-Le fichier `docker-compose.yml` démarre :
+### Changements architecturaux
 
-- `db` : PostgreSQL
-- `api` : API Spring Boot
+- Séparation en services indépendants
+- Communication REST entre services
+- Base de données PostgreSQL persistante
+- Configuration par profils Spring
+- Tests maintenus et adaptés
 
-L'API dépend du service `db` via `depends_on`.
+## Partie 3 : Architecture Complète
 
-## Partie 3 : Application mobile Flutter
+### Nouvelles fonctionnalités
 
-### Lancer l'application Flutter
+- **Service Discovery** : Eureka pour enregistrement automatique
+- **API Gateway** : Routage centralisé et load balancing
+- **Frontend moderne** : Next.js 14 avec TypeScript et Tailwind CSS
+- **Communication inter-services** : REST API entre microservices
+- **Infrastructure complète** : PostgreSQL, Redis, Docker, Kubernetes
 
-1. Aller dans le dossier `mobile-app/` :
+### Endpoints principaux
 
+- `GET /etudiants` : Liste des étudiants
+- `GET /departements` : Liste des départements
+- `POST /etudiants` : Créer un étudiant
+- `PUT /etudiants/{id}` : Mettre à jour un étudiant
+- `DELETE /etudiants/{id}` : Supprimer un étudiant
+
+## Application Mobile Flutter
+
+### Configuration
+
+1. Installer les dépendances :
 ```bash
 cd mobile-app
-```
-
-2. Installer les dépendances :
-
-```bash
 flutter pub get
 ```
 
-3. Lancer l'application sur un émulateur Android :
-
+2. Lancer sur émulateur :
 ```bash
 flutter run
 ```
 
-> Note : l'URL de l'API est configurée par défaut sur `http://10.0.2.2:8085/api/etudiants` pour un émulateur Android.
+### URL de l'API
 
-### Champs affichés
+- **Émulateur Android** : `http://10.0.2.2:8080`
+- **Appareil réel** : Adresse IP de la machine + `:8080`
 
-- CIN
-- Nom
-- Date de naissance
+## Déploiement Kubernetes
 
-## Notes
+```bash
+kubectl apply -f k8s/
+```
 
-- Si vous utilisez un appareil réel ou un émulateur iOS, adaptez l'URL de l'API dans `mobile-app/lib/main.dart`.
-- Si nécessaire, redémarrez Docker Desktop et le service PostgreSQL pour libérer le port 5432.
+## Technologies utilisées
 
-## Partie 2 : Version 2 et enrichissements
-
-### Branche dédiée
-
-Le projet est maintenant sur la branche `version-2` avec les enrichissements suivants.
-
-### Nouvelle architecture
-
-- **Architecture en couches** : séparation claire entre `controller`, `service`, `repository`, `entity`, `dto`, `mapper`, `config`, `exception`
-- **DTOs et mapper** : utilisation de MapStruct pour mapper entités ↔ DTOs
-- **Logique métier** : centralisée dans les services avec injection de dépendances
-- **Cache Redis** : activé pour les endpoints de lecture avec `@Cacheable`
-- **Swagger/OpenAPI** : documentation interactive sur `/swagger-ui.html`
-- **Gestion d'erreurs globale** : `GlobalExceptionHandler` pour JSON responses cohérentes
-
-### Nouvelles fonctionnalités
-
-- **Entité `Departement`** : avec relation `ManyToOne` vers `Etudiant`
-- **Méthode `age()`** : calcul de l'âge basé sur `LocalDate`
-- **Filtrage par année** : endpoint `/api/etudiants?annee=2023`
-- **CRUD complet** : POST, PUT, DELETE pour étudiants et départements
-- **Requête personnalisée** : `findByAnneePremiereInscription` avec `@Query`
+- **Backend** : Spring Boot 3, Spring Cloud, JPA/Hibernate
+- **Frontend** : Next.js 14, TypeScript, Tailwind CSS
+- **Mobile** : Flutter, Dart
+- **Base de données** : PostgreSQL, Redis
+- **Orchestration** : Docker, Docker Compose, Kubernetes
+- **Service Discovery** : Eureka
+- **API Gateway** : Spring Cloud Gateway
 - **Validation** : annotations `@Valid` sur DTOs
 - **Page statique** : interface web simple sur `/` affichant la liste des étudiants
 
