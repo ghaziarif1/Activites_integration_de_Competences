@@ -4,7 +4,6 @@ import com.example.etudiants.dto.DepartementDTO;
 import com.example.etudiants.service.DepartementService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,9 +14,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/departements")
 @CrossOrigin(origins = "*")
-@RequiredArgsConstructor
 public class DepartementController {
     private final DepartementService service;
+
+    public DepartementController(DepartementService service) {
+        this.service = service;
+    }
 
     @GetMapping
     @Operation(summary = "Liste tous les départements")

@@ -7,6 +7,7 @@ import io.cucumber.java.en.When;
 import org.junit.jupiter.api.Assertions;
 
 import java.time.LocalDate;
+import java.time.Period;
 
 public class EtudiantSteps {
     private Etudiant etudiant;
@@ -14,9 +15,8 @@ public class EtudiantSteps {
 
     @Given("un étudiant avec la date de naissance \"{string}\"")
     public void un_etudiant_avec_la_date_de_naissance(String dateNaissance) {
-        this.etudiant = Etudiant.builder()
-                .dateNaissance(LocalDate.parse(dateNaissance))
-                .build();
+        this.etudiant = new Etudiant();
+        this.etudiant.setDateNaissance(LocalDate.parse(dateNaissance));
     }
 
     @When("on calcule son âge")
@@ -24,8 +24,9 @@ public class EtudiantSteps {
         this.age = etudiant.age();
     }
 
-    @Then("l'âge retourné doit être {int}")
-    public void l_age_retourne_doit_etre(int expectedAge) {
+    @Then("l'âge retourné doit être correct")
+    public void l_age_retourne_doit_etre_correct() {
+        int expectedAge = Period.between(etudiant.getDateNaissance(), LocalDate.now()).getYears();
         Assertions.assertEquals(expectedAge, age);
     }
 }

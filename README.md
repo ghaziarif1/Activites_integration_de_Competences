@@ -9,6 +9,7 @@ Ce projet contient une architecture microservices complète avec Spring Boot, Eu
 - `api-gateway/` : API Gateway Spring Cloud (port 8080)
 - `eureka-server/` : Service Discovery Eureka (port 8761)
 - `frontend/` : Application Next.js 14 avec TypeScript (port 3000)
+- `auth-service/` : Microservice d'authentification Express + MongoDB + JWT (port 3001)
 - `mobile-app/` : Application mobile Flutter
 - `docker-compose.yml` : Orchestration Docker complète
 - `k8s/` : Manifests Kubernetes
@@ -120,6 +121,27 @@ kubectl apply -f k8s/
 - **Cucumber** : scénarios dans `src/test/resources/features/etudiant.feature`
 - **Étapes** : implémentées dans `EtudiantSteps.java`
 - **Test de la méthode `age()`** : vérification du calcul d'âge
+
+## Intégration continue & traçabilité
+
+Le projet est prêt pour une intégration GitHub Actions qui exécute :
+
+- `mvn -B -ntp verify` dans `api-spring-boot`
+- génération de rapports JUnit XML
+- publication de rapports de tests GitHub
+- upload optionnel des résultats vers Xray via secrets GitHub
+
+Secrets recommandés :
+
+- `XRAY_API_BASE_URL`
+- `XRAY_CLIENT_ID`
+- `XRAY_CLIENT_SECRET`
+- `XRAY_PROJECT_KEY`
+
+> Pour activer Xray, configurez ces secrets dans le dépôt GitHub et adaptez le workflow `.github/workflows/test-and-report.yml` si nécessaire.
+>
+> Les tests d'intégration Docker sont marqués `docker` et exclus par défaut pour les environnements sans Docker.
+> Pour exécuter l'intégralité de la suite sur une machine Docker-ready : `cd api-spring-boot && mvn -B -ntp -Djunit.jupiter.tags.exclude= verify`
 
 ### Docker et déploiement
 

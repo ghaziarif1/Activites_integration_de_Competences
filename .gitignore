@@ -22,3 +22,7 @@ frontend/node_modules/
 # IDE
 .vscode/
 .idea/
+
+# Temporary Java backup/lock files
+**/*.java~
+**/.LCK*

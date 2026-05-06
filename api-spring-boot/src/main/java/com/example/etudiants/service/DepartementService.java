@@ -4,16 +4,18 @@ import com.example.etudiants.dto.DepartementDTO;
 import com.example.etudiants.entity.Departement;
 import com.example.etudiants.exception.ResourceNotFoundException;
 import com.example.etudiants.repository.DepartementRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class DepartementService {
     private final DepartementRepository repository;
+
+    public DepartementService(DepartementRepository repository) {
+        this.repository = repository;
+    }
 
     public List<DepartementDTO> findAll() {
         return repository.findAll().stream()
@@ -28,9 +30,7 @@ public class DepartementService {
     }
 
     public DepartementDTO create(DepartementDTO dto) {
-        Departement departement = Departement.builder()
-                .nom(dto.getNom())
-                .build();
+        Departement departement = new Departement(dto.getNom());
         return toDto(repository.save(departement));
     }
 
@@ -53,9 +53,9 @@ public class DepartementService {
     }
 
     private DepartementDTO toDto(Departement departement) {
-        return DepartementDTO.builder()
-                .id(departement.getId())
-                .nom(departement.getNom())
-                .build();
+        DepartementDTO dto = new DepartementDTO();
+        dto.setId(departement.getId());
+        dto.setNom(departement.getNom());
+        return dto;
     }
 }

@@ -4,7 +4,6 @@ import com.example.etudiants.dto.EtudiantDTO;
 import com.example.etudiants.service.EtudiantService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,9 +13,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/etudiants")
 @CrossOrigin(origins = "*")
-@RequiredArgsConstructor
 public class EtudiantController {
     private final EtudiantService service;
+
+    public EtudiantController(EtudiantService service) {
+        this.service = service;
+    }
 
     @GetMapping
     @Operation(summary = "Liste tous les étudiants, avec filtre par année d'inscription")

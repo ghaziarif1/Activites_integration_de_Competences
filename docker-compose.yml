@@ -19,6 +19,18 @@ services:
     networks:
       - app-network
 
+  mongodb:
+    image: mongo:7
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - app-network
+
   eureka-server:
     build:
       context: ./eureka-server
@@ -93,8 +105,24 @@ services:
     networks:
       - app-network
 
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    ports:
+      - '3001:3001'
+    depends_on:
+      - mongodb
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/authdb
+      JWT_SECRET: votre_cle_secrete_jwt_super_longue_et_complexe_123456789
+      NODE_ENV: production
+    networks:
+      - app-network
+
 volumes:
   db-data:
+  mongodb-data:
 
 networks:
   app-network:

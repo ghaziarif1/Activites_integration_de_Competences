@@ -6,7 +6,6 @@ import com.example.etudiants.entity.Etudiant;
 import com.example.etudiants.exception.ResourceNotFoundException;
 import com.example.etudiants.mapper.EtudiantMapper;
 import com.example.etudiants.repository.EtudiantRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -15,10 +14,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class EtudiantService {
     private final EtudiantRepository repository;
     private final DepartementService departementService;
+
+    public EtudiantService(EtudiantRepository repository, DepartementService departementService) {
+        this.repository = repository;
+        this.departementService = departementService;
+    }
 
     @Cacheable(value = "etudiants", key = "#annee != null ? #annee : 'ALL'", unless = "#result == null || #result.isEmpty()")
     public List<EtudiantDTO> findAll(Integer annee) {

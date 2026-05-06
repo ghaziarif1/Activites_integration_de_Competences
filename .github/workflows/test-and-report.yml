@@ -1,0 +1,78 @@
+name: CI / Tests and Xray Report
+
+on:
+  push:
+    branches:
+      - main
+      - version-4
+      - '**'
+  pull_request:
+    branches:
+      - main
+      - version-4
+      - '**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      MAVEN_OPTS: -Xmx2G
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-m2-
+
+      - name: Build and run Spring Boot tests
+        run: |
+          cd api-spring-boot
+          mvn -B -ntp -Djunit.jupiter.tags.exclude= verify
+
+      - name: Upload JUnit XML reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-spring-boot-junit-reports
+          path: api-spring-boot/target/surefire-reports/*.xml
+
+      - name: Publish JUnit report to GitHub
+        uses: dorny/test-reporter@v4
+        with:
+          name: api-spring-boot
+          path: api-spring-boot/target/surefire-reports/*.xml
+          reporter: junit
+
+      - name: Publish to Xray (optional)
+        if: ${{ secrets.XRAY_API_BASE_URL != '' && secrets.XRAY_CLIENT_ID != '' && secrets.XRAY_CLIENT_SECRET != '' }}
+        env:
+          XRAY_API_BASE_URL: ${{ secrets.XRAY_API_BASE_URL }}
+          XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+          XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+          XRAY_PROJECT_KEY: ${{ secrets.XRAY_PROJECT_KEY }}
+        run: |
+          echo "Authenticating with Xray..."
+          response=$(curl -s -X POST "${XRAY_API_BASE_URL}/api/v2/authenticate" \
+            -H "Content-Type: application/json" \
+            -d "{\"client_id\":\"${XRAY_CLIENT_ID}\",\"client_secret\":\"${XRAY_CLIENT_SECRET}\"}")
+          token=$(echo "$response" | jq -r .token)
+          if [ -z "$token" ] || [ "$token" = "null" ]; then
+            echo "Xray authentication failed"
+            exit 1
+          fi
+          for file in api-spring-boot/target/surefire-reports/*.xml; do
+            echo "Uploading $file to Xray..."
+            curl -s -X POST "${XRAY_API_BASE_URL}/api/v2/import/execution/junit?projectKey=${XRAY_PROJECT_KEY:-ETU}" \
+              -H "Authorization: Bearer ${token}" \
+              -F "file=@${file}"
+          done

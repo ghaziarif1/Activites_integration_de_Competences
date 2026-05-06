@@ -12,31 +12,31 @@ public class EtudiantMapper {
         if (etudiant == null) {
             return null;
         }
-        return EtudiantDTO.builder()
-                .id(etudiant.getId())
-                .cin(etudiant.getCin())
-                .nom(etudiant.getNom())
-                .dateNaissance(etudiant.getDateNaissance())
-                .email(etudiant.getEmail())
-                .anneePremiereInscription(etudiant.getAnneePremiereInscription())
-                .departementId(etudiant.getDepartement() != null ? etudiant.getDepartement().getId() : null)
-                .departementNom(etudiant.getDepartement() != null ? etudiant.getDepartement().getNom() : null)
-                .age(etudiant.age())
-                .build();
+        EtudiantDTO dto = new EtudiantDTO();
+        dto.setId(etudiant.getId());
+        dto.setCin(etudiant.getCin());
+        dto.setNom(etudiant.getNom());
+        dto.setDateNaissance(etudiant.getDateNaissance());
+        dto.setEmail(etudiant.getEmail());
+        dto.setAnneePremiereInscription(etudiant.getAnneePremiereInscription());
+        dto.setDepartementId(etudiant.getDepartement() != null ? etudiant.getDepartement().getId() : null);
+        dto.setDepartementNom(etudiant.getDepartement() != null ? etudiant.getDepartement().getNom() : null);
+        dto.setAge(etudiant.age());
+        return dto;
     }
 
     public static Etudiant toEntity(EtudiantDTO dto, Departement departement) {
         if (dto == null) {
             return null;
         }
-        return Etudiant.builder()
-                .id(dto.getId())
-                .cin(dto.getCin())
-                .nom(dto.getNom())
-                .dateNaissance(dto.getDateNaissance())
-                .email(dto.getEmail())
-                .anneePremiereInscription(dto.getAnneePremiereInscription())
-                .departement(departement)
-                .build();
+        Etudiant etudiant = new Etudiant();
+        etudiant.setId(dto.getId());
+        etudiant.setCin(dto.getCin());
+        etudiant.setNom(dto.getNom());
+        etudiant.setDateNaissance(dto.getDateNaissance());
+        etudiant.setEmail(dto.getEmail());
+        etudiant.setAnneePremiereInscription(dto.getAnneePremiereInscription());
+        etudiant.setDepartement(departement);
+        return etudiant;
     }
 }
