@@ -3,6 +3,8 @@ package com.example.etudiants.service;
 import com.example.etudiants.dto.EtudiantDTO;
 import com.example.etudiants.entity.Departement;
 import com.example.etudiants.entity.Etudiant;
+import com.example.etudiants.event.EtudiantEvent;
+import com.example.etudiants.kafka.KafkaProducerService;
 import com.example.etudiants.exception.ResourceNotFoundException;
 import com.example.etudiants.mapper.EtudiantMapper;
 import com.example.etudiants.repository.EtudiantRepository;
@@ -10,6 +12,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,10 +20,12 @@ import java.util.stream.Collectors;
 public class EtudiantService {
     private final EtudiantRepository repository;
     private final DepartementService departementService;
+    private final KafkaProducerService kafkaProducerService;
 
-    public EtudiantService(EtudiantRepository repository, DepartementService departementService) {
+    public EtudiantService(EtudiantRepository repository, DepartementService departementService, KafkaProducerService kafkaProducerService) {
         this.repository = repository;
         this.departementService = departementService;
+        this.kafkaProducerService = kafkaProducerService;
     }
 
     @Cacheable(value = "etudiants", key = "#annee != null ? #annee : 'ALL'", unless = "#result == null || #result.isEmpty()")
@@ -46,7 +51,10 @@ public class EtudiantService {
     public EtudiantDTO create(EtudiantDTO dto) {
         Departement departement = departementService.findEntityById(dto.getDepartementId());
         Etudiant etudiant = EtudiantMapper.toEntity(dto, departement);
-        return EtudiantMapper.toDto(repository.save(etudiant));
+        Etudiant saved = repository.save(etudiant);
+        EtudiantDTO result = EtudiantMapper.toDto(saved);
+        kafkaProducerService.publishEtudiantCreated(new EtudiantEvent(saved.getId(), saved.getNom(), saved.getEmail(), LocalDateTime.now()));
+        return result;
     }
 
     @CacheEvict(value = "etudiants", allEntries = true)

@@ -3,10 +3,13 @@ package com.example.gradingservice.service;
 import com.example.gradingservice.client.EtudiantClient;
 import com.example.gradingservice.dto.NoteDTO;
 import com.example.gradingservice.entity.Note;
+import com.example.gradingservice.event.NoteEvent;
 import com.example.gradingservice.exception.ResourceNotFoundException;
+import com.example.gradingservice.kafka.NoteKafkaProducerService;
 import com.example.gradingservice.repository.NoteRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,10 +18,12 @@ public class NoteService {
 
     private final NoteRepository repository;
     private final EtudiantClient etudiantClient;
+    private final NoteKafkaProducerService noteKafkaProducerService;
 
-    public NoteService(NoteRepository repository, EtudiantClient etudiantClient) {
+    public NoteService(NoteRepository repository, EtudiantClient etudiantClient, NoteKafkaProducerService noteKafkaProducerService) {
         this.repository = repository;
         this.etudiantClient = etudiantClient;
+        this.noteKafkaProducerService = noteKafkaProducerService;
     }
 
     public List<NoteDTO> findAll() {
@@ -33,7 +38,9 @@ public class NoteService {
     public NoteDTO create(NoteDTO noteDTO) {
         verifyStudentExists(noteDTO.getStudentId());
         Note note = toEntity(noteDTO);
-        return toDto(repository.save(note));
+        Note saved = repository.save(note);
+        noteKafkaProducerService.publishNoteCreated(new NoteEvent(saved.getId(), saved.getStudentId(), saved.getMatiere(), saved.getValeur(), LocalDateTime.now()));
+        return toDto(saved);
     }
 
     public NoteDTO update(Long id, NoteDTO noteDTO) {
