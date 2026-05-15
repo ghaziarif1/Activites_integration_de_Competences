@@ -1,239 +1,198 @@
-# Projet Étudiants - Architecture Microservices
+# Projet Étudiants — Plateforme Kubernetes-native
 
-Ce projet contient une architecture microservices complète avec Spring Boot, Eureka, API Gateway, Next.js frontend et application mobile Flutter.
+Ce projet est une plateforme microservices complète, construite pour être exécutée en local avec Docker Compose et déployée en production sur Kubernetes via Helm. La Partie 6 du projet remplace les mécanismes Spring Cloud (Eureka, Feign, API Gateway) par les primitives Kubernetes natives : Services, DNS interne et Ingress.
 
 ## Structure du projet
 
 - `api-spring-boot/` : Service étudiant Spring Boot (port 8081)
 - `grading-service/` : Service de notation Spring Boot (port 8082)
-- `api-gateway/` : API Gateway Spring Cloud (port 8080)
-- `eureka-server/` : Service Discovery Eureka (port 8761)
-- `frontend/` : Application Next.js 14 avec TypeScript (port 3000)
+- `frontend/` : Application Next.js avec TypeScript (port 3000 en local)
 - `auth-service/` : Microservice d'authentification Express + MongoDB + JWT (port 3001)
-- `mobile-app/` : Application mobile Flutter
-- `docker-compose.yml` : Orchestration Docker complète
-- `k8s/` : Manifests Kubernetes
+- `notification-service/` : Service de notification Kafka (port 8083)
+- `docker-compose.yml` : Orchestration locale Docker Compose
+- `k8s/` : Manifests Kubernetes bruts par service
+- `helm/projet-etudiants/` : Chart Helm packagisant l’ensemble de la plateforme
+- `observability/` : Configuration Prometheus et Logstash
 
-## Architecture Microservices (Partie 3)
+## Architecture Kubernetes-native
 
-### Services
+- `etudiant-service`, `grading-service`, `notification-service`, `auth-service`, `frontend` communiquent via les DNS internes Kubernetes.
+- `grading-service` n’utilise plus Feign/Eureka ; il appelle `etudiant-service` par URL statique `http://etudiant-service:8081`.
+- `api-gateway` et `eureka-server` ne sont plus nécessaires et ont été retirés du dépôt.
+- L’Ingress Kubernetes expose l’application externement et route le trafic vers les services internes.
+- Kafka, MongoDB, PostgreSQL et Redis restent gérés comme ressources d’infrastructure.
 
-- **Eureka Server** : Découverte automatique des services
-- **API Gateway** : Point d'entrée unique avec routage intelligent
-- **Étudiant Service** : Gestion des étudiants et départements
-- **Grading Service** : Gestion des notes avec communication inter-services
-- **Frontend** : Interface utilisateur moderne
-- **Base de données** : PostgreSQL + Redis pour le cache
+## Stack technique
 
-### Lancement avec Docker Compose
+| Composant | Technologie |
+|---|---|
+| Micro service étudiant | Spring Boot 4, PostgreSQL, Redis |
+| Micro service notes | Spring Boot 4, PostgreSQL |
+| Micro service notifications | Spring Boot 4, Apache Kafka |
+| Micro service auth | Node.js, Express, MongoDB, JWT |
+| Frontend | Next.js, Tailwind CSS |
+| Orchestration locale | Docker Compose |
+| Orchestration production | Kubernetes (K3S / EKS), Helm |
+| Observabilité | Prometheus, Grafana, ELK Stack |
+
+## Lancement rapide
+
+### Prérequis
+
+- Docker Desktop ≥ 24
+- Java 17+ / Maven 3.9+
+- Node.js 18+
+- kubectl
+- Helm 3
+
+### Développement local avec Docker Compose
 
 ```bash
+git clone https://github.com/<username>/projet-etudiants.git
+cd projet-etudiants
 docker compose up --build
 ```
 
-### Accès aux services
+### Accès locaux
 
-- **API Gateway** : `http://localhost:8080`
-- **Eureka Dashboard** : `http://localhost:8761`
 - **Frontend** : `http://localhost:3000`
 - **Étudiant Service** : `http://localhost:8081`
 - **Grading Service** : `http://localhost:8082`
+- **Notification Service** : `http://localhost:8083`
+- **Auth Service** : `http://localhost:3001`
 
-## Partie 1 : API REST Spring Boot Monolithique
+> Le frontend utilise `NEXT_PUBLIC_API_BASE_URL` pour appeler directement l’API du service étudiant en local.
 
-### Fonctionnalités
-
-- Entité `Etudiant` : `id`, `cin`, `nom`, `dateNaissance`
-- CRUD complet avec validation
-- Base de données H2 en mémoire
-- Cache Redis
-- Tests unitaires et d'intégration
-- Documentation Swagger/OpenAPI
-
-## Partie 2 : Migration vers Microservices
-
-### Changements architecturaux
-
-- Séparation en services indépendants
-- Communication REST entre services
-- Base de données PostgreSQL persistante
-- Configuration par profils Spring
-- Tests maintenus et adaptés
-
-## Partie 3 : Architecture Complète
-
-### Nouvelles fonctionnalités
-
-- **Service Discovery** : Eureka pour enregistrement automatique
-- **API Gateway** : Routage centralisé et load balancing
-- **Frontend moderne** : Next.js 14 avec TypeScript et Tailwind CSS
-- **Communication inter-services** : REST API entre microservices
-- **Infrastructure complète** : PostgreSQL, Redis, Docker, Kubernetes
-
-### Endpoints principaux
-
-- `GET /etudiants` : Liste des étudiants
-- `GET /departements` : Liste des départements
-- `POST /etudiants` : Créer un étudiant
-- `PUT /etudiants/{id}` : Mettre à jour un étudiant
-- `DELETE /etudiants/{id}` : Supprimer un étudiant
-
-## Application Mobile Flutter
-
-### Configuration
-
-1. Installer les dépendances :
-```bash
-cd mobile-app
-flutter pub get
-```
-
-2. Lancer sur émulateur :
-```bash
-flutter run
-```
-
-### URL de l'API
-
-- **Émulateur Android** : `http://10.0.2.2:8080`
-- **Appareil réel** : Adresse IP de la machine + `:8080`
-
-## Déploiement Kubernetes
+### Vérification de l’API
 
 ```bash
-kubectl apply -f k8s/
+curl http://localhost:8081/api/etudiants
 ```
 
-## Technologies utilisées
+## Kubernetes avec Helm
 
-- **Backend** : Spring Boot 3, Spring Cloud, JPA/Hibernate
-- **Frontend** : Next.js 14, TypeScript, Tailwind CSS
-- **Mobile** : Flutter, Dart
-- **Base de données** : PostgreSQL, Redis
-- **Orchestration** : Docker, Docker Compose, Kubernetes
-- **Service Discovery** : Eureka
-- **API Gateway** : Spring Cloud Gateway
-- **Validation** : annotations `@Valid` sur DTOs
-- **Page statique** : interface web simple sur `/` affichant la liste des étudiants
+Le chart Helm se trouve dans `helm/projet-etudiants/`.
 
-### Tests BDD
-
-- **Cucumber** : scénarios dans `src/test/resources/features/etudiant.feature`
-- **Étapes** : implémentées dans `EtudiantSteps.java`
-- **Test de la méthode `age()`** : vérification du calcul d'âge
-
-## Intégration continue & traçabilité
-
-Le projet est prêt pour une intégration GitHub Actions qui exécute :
-
-- `mvn -B -ntp verify` dans `api-spring-boot`
-- génération de rapports JUnit XML
-- publication de rapports de tests GitHub
-- upload optionnel des résultats vers Xray via secrets GitHub
-
-Secrets recommandés :
-
-- `XRAY_API_BASE_URL`
-- `XRAY_CLIENT_ID`
-- `XRAY_CLIENT_SECRET`
-- `XRAY_PROJECT_KEY`
-
-> Pour activer Xray, configurez ces secrets dans le dépôt GitHub et adaptez le workflow `.github/workflows/test-and-report.yml` si nécessaire.
->
-> Les tests d'intégration Docker sont marqués `docker` et exclus par défaut pour les environnements sans Docker.
-> Pour exécuter l'intégralité de la suite sur une machine Docker-ready : `cd api-spring-boot && mvn -B -ntp -Djunit.jupiter.tags.exclude= verify`
-
-### Docker et déploiement
-
-- **Image multi-étapes** : optimisation avec JDK 25
-- **Publication Docker Hub** : `ghaziarif1/etudiant-service:1.0`
-- **Kubernetes** : manifests dans `k8s/` pour déploiement complet (PostgreSQL, Redis, API)
-
-### Lancement avec Docker Compose (version 2)
+### Préparer le cluster
 
 ```bash
-docker compose up --build
+kubectl apply -f k8s/secrets/
+kubectl apply -f k8s/postgres/
+kubectl apply -f k8s/mongodb/
+kubectl apply -f k8s/redis/
+kubectl apply -f k8s/kafka/
 ```
 
-Accès :
-- API : `http://localhost:8085/api/etudiants`
-- Swagger : `http://localhost:8085/swagger-ui.html`
-- Page web : `http://localhost:8085/`
-
-### Déploiement Kubernetes
-
-1. Appliquer les manifests :
+### Déployer les services applicatifs
 
 ```bash
-kubectl apply -f k8s/postgres-deployment.yaml
-kubectl apply -f k8s/redis-deployment.yaml
-kubectl apply -f k8s/etudiant-deployment.yaml
+kubectl apply -f k8s/etudiant-service/
+kubectl apply -f k8s/grading-service/
+kubectl apply -f k8s/notification-service/
+kubectl apply -f k8s/auth-service/
+kubectl apply -f k8s/frontend/
 ```
 
-2. Vérifier les pods :
+### Configurer l’Ingress
 
 ```bash
-kubectl get pods
+kubectl apply -f k8s/ingress.yaml
 ```
 
-3. Accéder au service (si LoadBalancer ou port-forward).
-
-### Application mobile Flutter
-
-- Consomme l'API sur `http://10.0.2.2:8085/api/etudiants` (émulateur Android)
-- Affiche CIN, nom, date de naissance, âge, email, année d'inscription, département
-
-### Jira Scrum
-
-- Backlog créé avec tâches pour chaque fonctionnalité
-- Sprints planifiés pour développement incrémental
-- Documentation des user stories et critères d'acceptation
-- Requête personnalisée `GET /api/etudiants?annee=2022`
-- CRUD complet pour `Etudiant` et `Departement`
-- Gestion d'erreur globale via `@RestControllerAdvice`
-- Page statique `src/main/resources/static/index.html` affichant la liste des étudiants
-
-### Docker Hub
-
-Image construite localement :
+### Déployer avec Helm
 
 ```bash
-docker build -t ghaziarif1/etudiant-service:1.0 ./api-spring-boot
+helm upgrade --install projet-etudiants ./helm/projet-etudiants/
 ```
 
-Pour publier sur Docker Hub :
+### Vérifier le déploiement
 
 ```bash
-docker push ghaziarif1/etudiant-service:1.0
+kubectl get pods,services,ingress
 ```
 
-### Kubernetes
+## Architecture AWS recommandée
 
-Manifests disponibles :
+Pour une mise en production AWS, la plateforme peut être déployée de manière managée avec :
 
-- `k8s/etudiant-deployment.yaml`
-- `k8s/postgres-deployment.yaml`
+- Amazon EKS pour le cluster Kubernetes
+- Amazon RDS PostgreSQL pour la base de données
+- Amazon ElastiCache Redis pour le cache
+- Amazon DocumentDB pour MongoDB
+- Amazon MSK pour Kafka
+- Amazon ECR pour les images Docker
+- AWS ACM + ALB via AWS Load Balancer Controller pour l’Ingress
+- AWS Secrets Manager pour les secrets (via External Secrets Operator)
 
-Déployer sur K3S ou une autre distribution Kubernetes locale, puis rediriger le traffic vers le service :
+### Exemple de commande EKS
 
 ```bash
-kubectl port-forward svc/etudiant-service 8085:8085
+aws eks update-kubeconfig --name projet-etudiants-cluster --region eu-west-1
+helm upgrade --install projet-etudiants ./helm/projet-etudiants/ \
+  --values ./helm/projet-etudiants/values-prod.yaml \
+  --set images.etudiantService.repository=<account-id>.dkr.ecr.eu-west-1.amazonaws.com/etudiant-service \
+  --set postgres.host=<rds-endpoint>.rds.amazonaws.com
 ```
 
-Ensuite, accéder à :
+## Observabilité
 
-```text
-http://localhost:8085/api/etudiants
+- Prometheus scrape les endpoints `/actuator/prometheus` des services Spring Boot
+- Logstash centralise les logs JSON vers Elasticsearch
+- Grafana visualise les métriques via Prometheus
+
+## Tests
+
+### Tests Java
+
+```bash
+cd api-spring-boot && mvn verify
+cd grading-service && mvn verify
 ```
 
-## Conventions de Review
+### Tests frontend
 
-### Règles de Review Adoptées
+```bash
+cd frontend && npx cypress run
+```
 
-- **Temps de réponse** : Toute Pull Request doit être relue dans les 48 heures ouvrées.
-- **Approbation requise** : Au moins une review approuvée est nécessaire avant le merge.
-- **Résolution des commentaires** : Tous les commentaires bloquants doivent être résolus avant le merge.
-- **Tests obligatoires** : Les tests unitaires et d'intégration doivent passer avant la review.
-- **Documentation** : La documentation doit être mise à jour si nécessaire.
-- **Convention de commit** : Utiliser des messages de commit descriptifs (ex. "feat: add user authentication").
-- **Auto-review** : En solo, effectuer une auto-review en simulant une review externe.
+## Structure du dépôt
+
+```
+/projet-etudiants/
+├── api-spring-boot/
+├── grading-service/
+├── notification-service/
+├── auth-service/
+├── frontend/
+├── mobile-app/
+├── helm/
+│   └── projet-etudiants/
+├── k8s/
+│   ├── secrets/
+│   ├── postgres/
+│   ├── mongodb/
+│   ├── redis/
+│   ├── kafka/
+ │   ├── etudiant-service/
+ │   ├── grading-service/
+ │   ├── notification-service/
+ │   ├── auth-service/
+ │   ├── frontend/
+ │   └── ingress.yaml
+├── observability/
+├── docker-compose.yml
+└── README.md
+```
+
+## Auteur
+
+Nom : Wahid Hamdi
+Formation : M1 DevOps
+
+---
+
+## Notes
+
+- `api-gateway/` et `eureka-server/` ont été retirés pour aligner l’architecture sur Kubernetes-native.
+- La configuration `clients.etudiant-service.url` est utilisée par `grading-service` pour résoudre `etudiant-service` via DNS Kubernetes.
+- En local, Docker Compose reproduit l’architecture interne en utilisant les noms de services Docker.

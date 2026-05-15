@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "projet-etudiants.fullname" . }}-etudiant
+  labels:
+    {{ include "projet-etudiants.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "projet-etudiants.fullname" . }}-etudiant
+  template:
+    metadata:
+      labels:
+        app: {{ include "projet-etudiants.fullname" . }}-etudiant
+    spec:
+      containers:
+        - name: etudiant-service
+          image: {{ .Values.etudiantService.image }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.etudiantService.port }}
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://{{ include "projet-etudiants.fullname" . }}-postgres:{{ .Values.postgres.port }}/{{ .Values.postgres.database }}
+            - name: SPRING_DATASOURCE_USERNAME
+              value: {{ .Values.postgres.username }}
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: {{ .Values.postgres.password }}
+            - name: SPRING_REDIS_HOST
+              value: {{ include "projet-etudiants.fullname" . }}-redis
+            - name: SPRING_REDIS_PORT
+              value: "{{ .Values.redis.port }}"
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ include "projet-etudiants.fullname" . }}-kafka:{{ .Values.kafka.port }}
+            - name: SERVER_PORT
+              value: "{{ .Values.etudiantService.port }}"

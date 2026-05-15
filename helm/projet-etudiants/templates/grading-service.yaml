@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "projet-etudiants.fullname" . }}-grading
+  labels:
+    {{ include "projet-etudiants.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ include "projet-etudiants.fullname" . }}-grading
+  ports:
+    - port: {{ .Values.gradingService.port }}
+      targetPort: {{ .Values.gradingService.port }}

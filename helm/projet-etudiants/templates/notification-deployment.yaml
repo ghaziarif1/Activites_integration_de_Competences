@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "projet-etudiants.fullname" . }}-notification
+  labels:
+    {{ include "projet-etudiants.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "projet-etudiants.fullname" . }}-notification
+  template:
+    metadata:
+      labels:
+        app: {{ include "projet-etudiants.fullname" . }}-notification
+    spec:
+      containers:
+        - name: notification-service
+          image: {{ .Values.notificationService.image }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.notificationService.port }}
+          env:
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ include "projet-etudiants.fullname" . }}-kafka:{{ .Values.kafka.port }}

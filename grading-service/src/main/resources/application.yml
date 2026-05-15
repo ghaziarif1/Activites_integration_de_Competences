@@ -18,9 +18,21 @@ spring:
         format_sql: true
   kafka:
     bootstrap-servers: kafka:9092
+
+clients:
+  etudiant-service:
+    url: http://etudiant-service:8081
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  cloud:
+    discovery:
+      enabled: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka
 
 management:
   endpoints:
@@ -31,10 +43,3 @@ management:
     health:
       show-details: always
 management.metrics.tags.application: ${spring.application.name}
-
-eureka:
-  client:
-    service-url:
-      defaultZone: http://eureka-server:8761/eureka
-    register-with-eureka: true
-    fetch-registry: true

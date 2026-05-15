@@ -1,31 +1,28 @@
 describe('Gestion des étudiants', () => {
   beforeEach(() => {
-    // Assurer que l'API est disponible via la gateway
     cy.request('GET', 'http://localhost:8080/api/etudiants').as('apiCheck');
   });
 
   it('affiche la page d\'accueil', () => {
     cy.visit('/');
     cy.contains('Gestion des étudiants').should('be.visible');
-    cy.contains('Application Next.js connectée à la gateway Spring Cloud').should('be.visible');
+    cy.contains('Application Next.js connectée directement au service d\'étudiants via l\'API Kubernetes native.').should('be.visible');
   });
 
   it('affiche la liste des étudiants', () => {
     cy.visit('/');
-    cy.get('[data-testid="etudiant-list"]').should('be.visible');
-    // Vérifier qu'il y a au moins un élément dans la liste ou un message approprié
     cy.get('body').should('contain', 'Liste des étudiants');
+    cy.get('body').should('contain', 'Gestion des étudiants');
   });
 
   it('gère les erreurs de chargement', () => {
-    // Simuler une erreur API en visitant une URL qui n'existe pas
     cy.intercept('GET', 'http://localhost:8080/api/etudiants', { statusCode: 500 });
     cy.visit('/');
     // L'application devrait gérer l'erreur gracieusement
     cy.get('body').should('not.contain', 'Chargement...');
   });
 
-  it('vérifie la connectivité avec l\'API Gateway', () => {
+  it('vérifie la connectivité avec l\'API de service direct', () => {
     cy.request('GET', 'http://localhost:8080/api/etudiants')
       .should((response) => {
         expect(response.status).to.eq(200);

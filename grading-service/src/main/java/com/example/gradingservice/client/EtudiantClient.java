@@ -1,12 +1,22 @@
 package com.example.gradingservice.client;
 
-import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
-@FeignClient(name = "etudiant-service")
-public interface EtudiantClient {
+@Service
+public class EtudiantClient {
 
-    @GetMapping("/api/etudiants/{id}")
-    Object getEtudiantById(@PathVariable("id") Long id);
+    @Value("${clients.etudiant-service.url}")
+    private String etudiantServiceUrl;
+
+    private final RestClient restClient = RestClient.create();
+
+    public ResponseEntity<Object> getEtudiantById(Long id) {
+        return restClient.get()
+                .uri(etudiantServiceUrl + "/api/etudiants/{id}", id)
+                .retrieve()
+                .toEntity(Object.class);
+    }
 }

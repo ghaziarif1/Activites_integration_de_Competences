@@ -22,7 +22,7 @@
 
 // Custom command to check API health
 Cypress.Commands.add('checkApiHealth', () => {
-  cy.request('GET', 'http://localhost:8081/actuator/health').then((response) => {
+  cy.request('GET', 'http://localhost:8080/actuator/health').then((response) => {
     expect(response.status).to.eq(200)
     expect(response.body.status).to.eq('UP')
   })

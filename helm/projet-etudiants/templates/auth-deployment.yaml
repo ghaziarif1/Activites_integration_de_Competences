@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "projet-etudiants.fullname" . }}-auth
+  labels:
+    {{ include "projet-etudiants.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "projet-etudiants.fullname" . }}-auth
+  template:
+    metadata:
+      labels:
+        app: {{ include "projet-etudiants.fullname" . }}-auth
+    spec:
+      containers:
+        - name: auth-service
+          image: {{ .Values.authService.image }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.authService.port }}
+          env:
+            - name: MONGODB_URI
+              value: mongodb://{{ include "projet-etudiants.fullname" . }}-mongodb:{{ .Values.mongodb.port }}/authdb
+            - name: JWT_SECRET
+              value: {{ .Values.authService.jwtSecret }}
+            - name: NODE_ENV
+              value: production

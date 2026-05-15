@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "projet-etudiants.fullname" . }}-grading
+  labels:
+    {{ include "projet-etudiants.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "projet-etudiants.fullname" . }}-grading
+  template:
+    metadata:
+      labels:
+        app: {{ include "projet-etudiants.fullname" . }}-grading
+    spec:
+      containers:
+        - name: grading-service
+          image: {{ .Values.gradingService.image }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.gradingService.port }}
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://{{ include "projet-etudiants.fullname" . }}-postgres:{{ .Values.postgres.port }}/{{ .Values.postgres.database }}
+            - name: SPRING_DATASOURCE_USERNAME
+              value: {{ .Values.postgres.username }}
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: {{ .Values.postgres.password }}
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ include "projet-etudiants.fullname" . }}-kafka:{{ .Values.kafka.port }}
+            - name: SPRING_REDIS_HOST
+              value: {{ include "projet-etudiants.fullname" . }}-redis
+            - name: SPRING_REDIS_PORT
+              value: "{{ .Values.redis.port }}"

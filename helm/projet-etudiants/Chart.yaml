@@ -1,0 +1,6 @@
+apiVersion: v2
+name: projet-etudiants
+description: Helm chart for the Projet Étudiants Kubernetes stack
+type: application
+version: 0.1.0
+appVersion: "2.0"

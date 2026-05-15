@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "projet-etudiants.fullname" . }}-kafka
+  labels:
+    {{ include "projet-etudiants.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ include "projet-etudiants.fullname" . }}-kafka
+  ports:
+    - port: {{ .Values.kafka.port }}
+      targetPort: {{ .Values.kafka.port }}

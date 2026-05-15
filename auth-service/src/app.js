@@ -50,10 +50,7 @@ app.use((err, req, res, next) => {
 // Connexion à MongoDB
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/authdb', {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/authdb');
     console.log('✅ Connecté à MongoDB');
   } catch (error) {
     console.error('❌ Erreur de connexion à MongoDB:', error);
