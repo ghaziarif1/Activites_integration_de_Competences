@@ -2,8 +2,11 @@ com\example\gradingservice\entity\Note.class
 com\example\gradingservice\GradingServiceApplication.class
 com\example\gradingservice\exception\GlobalExceptionHandler.class
 com\example\gradingservice\controller\NoteController.class
+com\example\gradingservice\event\NoteEvent.class
 com\example\gradingservice\client\EtudiantClient.class
+com\example\gradingservice\kafka\NoteKafkaProducerService.class
 com\example\gradingservice\repository\NoteRepository.class
 com\example\gradingservice\dto\NoteDTO.class
+com\example\gradingservice\config\KafkaConfig.class
 com\example\gradingservice\service\NoteService.class
 com\example\gradingservice\exception\ResourceNotFoundException.class
